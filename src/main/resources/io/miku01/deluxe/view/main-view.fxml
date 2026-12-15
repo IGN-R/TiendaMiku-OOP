@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="io.miku01.deluxe.controller.MainController"
+            styleClass="root-canvas">
+
+    <padding>
+        <Insets top="16" right="20" bottom="12" left="20"/>
+    </padding>
+
+    <top>
+        <HBox spacing="18" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="0" right="0" bottom="0" left="400"/>
+            </padding>
+            <VBox spacing="6">
+                <Label text="MIKU DELUXE // OFFICIAL STORE" styleClass="titulo"/>
+                <HBox spacing="10">
+                    <Label fx:id="lblTotalItems" styleClass="kpi"/>
+                    <Label fx:id="lblValorCatalogo" styleClass="kpi"/>
+                </HBox>
+            </VBox>
+        </HBox>
+    </top>
+
+    <left>
+        <ScrollPane fitToWidth="true" prefWidth="370" styleClass="panel-scroll">
+            <content>
+                <VBox spacing="10" styleClass="panel">
+                    <padding>
+                        <Insets top="16" right="16" bottom="16" left="16"/>
+                    </padding>
+
+                    <Label text="1 · Tipo de producto" styleClass="subtitulo"/>
+                    <HBox spacing="10">
+                        <ToggleButton fx:id="tglFigura" text="FIGURA" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                      styleClass="tipo-toggle"/>
+                        <ToggleButton fx:id="tglMerch" text="MERCHANDISING" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                      styleClass="tipo-toggle"/>
+                    </HBox>
+                    <Label fx:id="lblAyudaTipo" text="Elige FIGURA o MERCHANDISING para generar el código."
+                           wrapText="true" styleClass="ayuda"/>
+
+                    <Label text="2 · Datos del producto" styleClass="subtitulo"/>
+                    <Label text="Código (automático)" styleClass="etiqueta"/>
+                    <TextField fx:id="txtCodigo" editable="false" styleClass="campo-codigo"/>
+
+                    <Label text="Nombre" styleClass="etiqueta"/>
+                    <TextField fx:id="txtNombre" promptText="Hatsune Miku Nendoroid"/>
+
+                    <Label text="Línea" styleClass="etiqueta"/>
+                    <TextField fx:id="txtLinea" promptText="Vocaloid Series"/>
+
+                    <Label text="Precio base (CLP)" styleClass="etiqueta"/>
+                    <TextField fx:id="txtPrecioBase" promptText="45000"/>
+
+                    <Label text="Stock (unidades)" styleClass="etiqueta"/>
+                    <TextField fx:id="txtStock" promptText="0"/>
+
+                    <Label text="Proveedor" styleClass="etiqueta"/>
+                    <ComboBox fx:id="cmbProveedor" maxWidth="Infinity" promptText="Selecciona un proveedor"/>
+
+                    <VBox fx:id="boxFigura" spacing="8">
+                        <Label text="Escala" styleClass="etiqueta"/>
+                        <ComboBox fx:id="cmbEscala" maxWidth="Infinity"/>
+                        <Label text="Material" styleClass="etiqueta"/>
+                        <ComboBox fx:id="cmbMaterial" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <VBox fx:id="boxMerch" spacing="8">
+                        <Label text="Categoría" styleClass="etiqueta"/>
+                        <ComboBox fx:id="cmbCategoria" maxWidth="Infinity"/>
+                        <Label text="Variante / talla" styleClass="etiqueta"/>
+                        <TextField fx:id="txtVariante" promptText="30 cm / M / Única"/>
+                    </VBox>
+
+                    <Label text="3 · Imagen" styleClass="subtitulo"/>
+                    <HBox spacing="12" alignment="CENTER_LEFT">
+                        <StackPane prefWidth="130" prefHeight="100" styleClass="imagen-caja">
+                            <ImageView fx:id="imgPreview" fitWidth="130" fitHeight="100" preserveRatio="true"/>
+                        </StackPane>
+                        <Label fx:id="lblRuta" text="Sin imagen seleccionada" wrapText="true" styleClass="ayuda"
+                               HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <Button fx:id="btnSeleccionarImagen" text="Seleccionar imagen" maxWidth="Infinity"
+                            onAction="#onSeleccionarImagen"/>
+
+                    <Label text="4 · Guardar" styleClass="subtitulo"/>
+                    <Button fx:id="btnGuardar" text="Agregar producto" maxWidth="Infinity"
+                            styleClass="boton-primario" onAction="#onGuardar"/>
+                    <Button fx:id="btnNuevo" text="Nuevo producto (limpiar formulario)" maxWidth="Infinity"
+                            onAction="#onNuevo"/>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </left>
+
+    <center>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="0" right="12" bottom="0" left="12"/>
+            </padding>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="txtBuscar" promptText="Buscar por código, nombre o proveedor" HBox.hgrow="ALWAYS"/>
+                <ComboBox fx:id="cmbFiltroTipo" prefWidth="200"/>
+            </HBox>
+            <Label fx:id="lblResultados" styleClass="ayuda"/>
+            <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="panel-scroll">
+                <content>
+                    <FlowPane fx:id="flowCatalogo" hgap="16" vgap="16" styleClass="panel-transparente">
+                        <padding>
+                            <Insets top="8" right="8" bottom="8" left="8"/>
+                        </padding>
+                    </FlowPane>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </center>
+
+    <right>
+        <ScrollPane fitToWidth="true" prefWidth="350" styleClass="panel-scroll">
+            <content>
+                <VBox spacing="8" styleClass="panel">
+                    <padding>
+                        <Insets top="16" right="16" bottom="16" left="16"/>
+                    </padding>
+                    <Label text="Detalle del producto" styleClass="subtitulo"/>
+                    <Label fx:id="lblDetSeleccion" text="Haz clic en un producto del catálogo para ver su detalle."
+                           wrapText="true" styleClass="ayuda"/>
+
+                    <StackPane prefWidth="300" prefHeight="250" styleClass="imagen-caja">
+                        <ImageView fx:id="imgDetalle" fitWidth="300" fitHeight="250" preserveRatio="true"/>
+                        <Label fx:id="lblDetSinImagen" text="SIN IMAGEN" styleClass="imagen-vacia"/>
+                    </StackPane>
+
+                    <Label fx:id="lblDetCodigo" styleClass="detalle-codigo"/>
+                    <Label fx:id="lblDetNombre" wrapText="true" styleClass="detalle-nombre"/>
+                    <Label fx:id="lblDetTipo" wrapText="true" styleClass="etiqueta"/>
+                    <Label fx:id="lblDetAtributos" wrapText="true" styleClass="etiqueta"/>
+                    <Label fx:id="lblDetProveedor" wrapText="true" styleClass="etiqueta"/>
+                    <Label fx:id="lblDetPrecio" wrapText="true" styleClass="detalle-precio"/>
+                    <Label fx:id="lblDetOferta" wrapText="true" styleClass="etiqueta"/>
+                    <Label fx:id="lblDetStock" wrapText="true" styleClass="etiqueta"/>
+                    <Label fx:id="lblDetEstado" wrapText="true" styleClass="etiqueta"/>
+                    <Label fx:id="lblDetBaja" wrapText="true" styleClass="ayuda"/>
+
+                    <Button fx:id="btnEditar" text="Editar" maxWidth="Infinity" disable="true" onAction="#onEditar"/>
+                    <Button fx:id="btnAvanzar" text="Avanzar estado" maxWidth="Infinity" disable="true"
+                            onAction="#onAvanzarEstado"/>
+                    <Button fx:id="btnVenta" text="Registrar venta (−1 stock)" maxWidth="Infinity" disable="true"
+                            onAction="#onRegistrarVenta"/>
+                    <Button fx:id="btnOferta" text="Aplicar oferta" maxWidth="Infinity" disable="true"
+                            onAction="#onOferta"/>
+                    <Button fx:id="btnBaja" text="Dar de baja" maxWidth="Infinity" disable="true"
+                            onAction="#onDarDeBaja"/>
+                    <Button fx:id="btnEliminar" text="Eliminar definitivamente" maxWidth="Infinity" disable="true"
+                            styleClass="boton-peligro" onAction="#onEliminar"/>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </right>
+
+    <bottom>
+        <Label fx:id="lblMensaje" maxWidth="Infinity" styleClass="mensaje-ok"/>
+    </bottom>
+</BorderPane>
