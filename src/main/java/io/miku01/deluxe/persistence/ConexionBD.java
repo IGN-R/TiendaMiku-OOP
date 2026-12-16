@@ -52,6 +52,7 @@ public final class ConexionBD {
         try (Connection con = obtener()) {
             migrarProductos(con);
             ejecutarScript(con, script);
+            repararEstados(con);
         } catch (SQLException e) {
             throw new PersistenciaException("Error al inicializar la base de datos: " + e.getMessage(), e);
         }
@@ -72,6 +73,17 @@ public final class ConexionBD {
         agregarColumnaSiFalta(con, columnas, "stock", "INTEGER NOT NULL DEFAULT 1");
         agregarColumnaSiFalta(con, columnas, "porcentaje_oferta", "INTEGER NOT NULL DEFAULT 0");
         agregarColumnaSiFalta(con, columnas, "activo", "INTEGER NOT NULL DEFAULT 1");
+    }
+
+    /**
+     * Corrige datos incoherentes guardados en versiones anteriores:
+     * un producto sin stock no puede estar Disponible, y uno con stock no puede estar Vendido.
+     */
+    private static void repararEstados(Connection con) throws SQLException {
+        try (Statement st = con.createStatement()) {
+            st.executeUpdate("UPDATE productos_miku SET estado = 'Vendido' WHERE stock = 0 AND estado = 'Disponible'");
+            st.executeUpdate("UPDATE productos_miku SET estado = 'Disponible' WHERE stock > 0 AND estado = 'Vendido'");
+        }
     }
 
     private static void agregarColumnaSiFalta(Connection con, Set<String> columnas, String nombre, String definicion)

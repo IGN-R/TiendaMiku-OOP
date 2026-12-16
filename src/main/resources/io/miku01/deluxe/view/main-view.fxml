@@ -168,6 +168,11 @@
                     <Label fx:id="lblDetOferta" wrapText="true" styleClass="etiqueta"/>
                     <Label fx:id="lblDetStock" wrapText="true" styleClass="etiqueta"/>
                     <Label fx:id="lblDetEstado" wrapText="true" styleClass="etiqueta"/>
+                    <Label text="Cambiar estado manualmente" styleClass="etiqueta"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <ComboBox fx:id="cmbEstadoManual" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="btnEstadoManual" text="Cambiar" disable="true" onAction="#onCambiarEstado"/>
+                    </HBox>
                     <Label fx:id="lblDetBaja" wrapText="true" styleClass="ayuda"/>
 
                     <Button fx:id="btnEditar" text="Editar" maxWidth="Infinity" disable="true" onAction="#onEditar"/>

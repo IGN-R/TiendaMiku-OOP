@@ -6,7 +6,7 @@
 
     <groupId>io.miku01</groupId>
     <artifactId>miku-deluxe-store</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <packaging>jar</packaging>
 
     <properties>

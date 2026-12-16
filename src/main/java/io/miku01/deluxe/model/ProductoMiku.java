@@ -62,12 +62,33 @@ public abstract class ProductoMiku {
 
     public void avanzarEstado() {
         if (estado == EstadoProducto.VENDIDO) {
-            throw new ValidacionException("El producto ya está vendido. Para volver a venderlo, reabastécelo con stock.");
+            throw new ValidacionException("El producto está vendido. Reabastécelo (edítalo con stock) para volver a exhibirlo.");
         }
         if (estado == EstadoProducto.DISPONIBLE) {
             throw new ValidacionException("Un producto disponible pasa a vendido solo cuando se agota su stock.");
         }
-        this.estado = estado.siguiente();
+        EstadoProducto siguiente = estado.siguiente();
+        if (siguiente == EstadoProducto.DISPONIBLE && stock == 0) {
+            throw new ValidacionException("Agrega stock antes de marcar " + codigo + " como disponible.");
+        }
+        this.estado = siguiente;
+    }
+
+    /**
+     * Cambio manual de estado (para corregir o gestionar el estado sin depender del avance automático).
+     * Se respetan las dos reglas de coherencia: VENDIDO solo con stock 0; DISPONIBLE solo con stock mayor a 0.
+     */
+    public void cambiarEstado(EstadoProducto nuevo) {
+        if (nuevo == null) {
+            throw new ValidacionException("Elige un estado.");
+        }
+        if (nuevo == EstadoProducto.VENDIDO && stock > 0) {
+            throw new ValidacionException("Para marcar como vendido, el stock debe estar en 0 (tiene " + stock + ").");
+        }
+        if (nuevo == EstadoProducto.DISPONIBLE && stock == 0) {
+            throw new ValidacionException("Para marcar como disponible, el producto necesita stock.");
+        }
+        this.estado = nuevo;
     }
 
     /**
@@ -76,7 +97,7 @@ public abstract class ProductoMiku {
      * - si un producto VENDIDO recibe stock, vuelve a DISPONIBLE (reabastecimiento).
      */
     public void aplicarReglaStock(int stockAnterior) {
-        if (stock == 0 && stockAnterior > 0) {
+        if (stock == 0 && (stockAnterior > 0 || estado == EstadoProducto.DISPONIBLE)) {
             this.estado = EstadoProducto.VENDIDO;
         } else if (stock > 0 && estado == EstadoProducto.VENDIDO) {
             this.estado = EstadoProducto.DISPONIBLE;

@@ -125,6 +125,8 @@ public class MainController {
     @FXML private Button btnOferta;
     @FXML private Button btnBaja;
     @FXML private Button btnEliminar;
+    @FXML private ComboBox<EstadoProducto> cmbEstadoManual;
+    @FXML private Button btnEstadoManual;
 
     private final ProductoRepository repo = ProductoRepository.crearSqlite();
     private final ObservableList<ProductoMiku> datos = FXCollections.observableArrayList();
@@ -150,6 +152,7 @@ public class MainController {
         cmbEscala.setItems(FXCollections.observableArrayList(FiguraMiku.ESCALAS));
         cmbMaterial.setItems(FXCollections.observableArrayList(FiguraMiku.MATERIALES));
         cmbCategoria.setItems(FXCollections.observableArrayList(MerchandisingMiku.CATEGORIAS));
+        cmbEstadoManual.setItems(FXCollections.observableArrayList(EstadoProducto.values()));
         actualizarCamposPorTipo(null);
 
         cmbFiltroTipo.setItems(FXCollections.observableArrayList(
@@ -529,12 +532,14 @@ public class MainController {
         boolean hay = seleccionado != null;
         lblDetSeleccion.setVisible(!hay);
         lblDetSeleccion.setManaged(!hay);
-        for (Button b : new Button[]{btnEditar, btnAvanzar, btnVenta, btnOferta, btnBaja, btnEliminar}) {
+        for (Button b : new Button[]{btnEditar, btnAvanzar, btnVenta, btnOferta, btnBaja, btnEliminar, btnEstadoManual}) {
             b.setDisable(!hay);
         }
+        cmbEstadoManual.setDisable(!hay);
         if (!hay) {
             imgDetalle.setImage(null);
             lblDetSinImagen.setVisible(true);
+            cmbEstadoManual.setValue(null);
             for (Label l : new Label[]{lblDetCodigo, lblDetNombre, lblDetTipo, lblDetAtributos, lblDetProveedor,
                     lblDetPrecio, lblDetOferta, lblDetStock, lblDetEstado, lblDetBaja}) {
                 l.setText("");
@@ -565,6 +570,7 @@ public class MainController {
                 ? "Publicado en la tienda."
                 : "DADO DE BAJA. El código se conserva en la base de datos.");
 
+        cmbEstadoManual.setValue(p.getEstado());
         btnAvanzar.setDisable(!p.puedeAvanzarEstado());
         btnVenta.setDisable(p.isFueraDeStock() || !p.isActivo());
         btnOferta.setText(p.isEnOferta() ? "Cambiar o quitar oferta" : "Aplicar oferta");
@@ -613,6 +619,21 @@ public class MainController {
             ProductoMiku sel = seleccionado();
             repo.avanzarEstado(sel);
             setMensaje(sel.getCodigo() + " ahora está en estado: " + sel.getEstado().getEtiqueta() + ".", false);
+            recargar();
+        });
+    }
+
+    /** Cambio manual de estado: útil para corregir o gestionar un producto cuando el avance automático no aplica. */
+    @FXML
+    private void onCambiarEstado() {
+        ejecutarSeguro(() -> {
+            ProductoMiku sel = seleccionado();
+            EstadoProducto nuevo = cmbEstadoManual.getValue();
+            if (nuevo == null || nuevo == sel.getEstado()) {
+                throw new ValidacionException("Elige un estado distinto al actual.");
+            }
+            repo.cambiarEstado(sel, nuevo);
+            setMensaje(sel.getCodigo() + " ahora está en estado: " + nuevo.getEtiqueta() + ".", false);
             recargar();
         });
     }

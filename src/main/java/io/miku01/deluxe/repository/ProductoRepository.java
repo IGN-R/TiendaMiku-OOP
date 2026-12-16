@@ -1,6 +1,7 @@
 package io.miku01.deluxe.repository;
 
 import io.miku01.deluxe.exception.ValidacionException;
+import io.miku01.deluxe.model.EstadoProducto;
 import io.miku01.deluxe.model.ProductoMiku;
 import io.miku01.deluxe.model.Proveedor;
 import io.miku01.deluxe.persistence.ProductoDAO;
@@ -80,6 +81,11 @@ public class ProductoRepository {
 
     public void avanzarEstado(ProductoMiku producto) {
         producto.avanzarEstado();
+        productoDAO.actualizar(producto);
+    }
+
+    public void cambiarEstado(ProductoMiku producto, EstadoProducto nuevo) {
+        producto.cambiarEstado(nuevo);
         productoDAO.actualizar(producto);
     }
 

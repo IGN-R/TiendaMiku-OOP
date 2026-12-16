@@ -14,7 +14,7 @@ Requisitos: Maven en el PATH, JDK 21 e [Inno Setup 6](https://jrsoftware.org/isi
 
     installer\build-installer.bat
 
-Genera `target\setup\MikuDeluxe-Setup-1.0.1.exe`. La app instalada guarda sus datos en
+Genera `target\setup\MikuDeluxe-Setup-1.0.2.exe`. La app instalada guarda sus datos en
 `%LOCALAPPDATA%\MikuDeluxe` (base de datos e imágenes), porque Program Files no permite escribir.
 
 Si ya usabas la versión de desarrollo, copia `miku_deluxe.db` y la carpeta `imagenes_productos`
@@ -28,6 +28,7 @@ a esa carpeta una sola vez para conservar tus productos.
 5. Haz clic en una tarjeta para ver su detalle y usar las acciones:
    - **Editar**: el código no cambia.
    - **Avanzar estado**: Ingresado → En Exhibición → Disponible. El paso a Vendido lo hace el sistema al agotarse el stock.
+   - **Cambiar estado manualmente**: elige cualquier estado en el selector del detalle. Se respeta que Vendido requiere stock 0 y Disponible requiere stock mayor a 0.
    - **Registrar venta**: descuenta 1 de stock. Al llegar a 0 queda **fuera de stock** automáticamente.
    - **Aplicar oferta**: descuento de 1% a 90% sobre un producto ya publicado. 0 la quita.
    - **Dar de baja**: lo oculta de la tienda, pero conserva el registro y su código. Se puede reactivar.
