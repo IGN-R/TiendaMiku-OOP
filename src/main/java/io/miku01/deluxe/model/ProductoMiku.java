@@ -52,16 +52,39 @@ public abstract class ProductoMiku {
         return proveedor;
     }
 
-    /** Avanza al siguiente estado. Lanza excepción si ya está en 'Vendido'. */
+    /**
+     * Solo permite avanzar manualmente de Ingresado a En Exhibición y de En Exhibición a Disponible.
+     * El paso a Vendido lo hace el sistema cuando el stock llega a 0.
+     */
+    public boolean puedeAvanzarEstado() {
+        return estado == EstadoProducto.INGRESADO || estado == EstadoProducto.EN_EXHIBICION;
+    }
+
     public void avanzarEstado() {
+        if (estado == EstadoProducto.VENDIDO) {
+            throw new ValidacionException("El producto ya está vendido. Para volver a venderlo, reabastécelo con stock.");
+        }
+        if (estado == EstadoProducto.DISPONIBLE) {
+            throw new ValidacionException("Un producto disponible pasa a vendido solo cuando se agota su stock.");
+        }
         this.estado = estado.siguiente();
+    }
+
+    /**
+     * Regla de stock y estado:
+     * - si el stock llega a 0 desde un valor mayor, el producto pasa a VENDIDO;
+     * - si un producto VENDIDO recibe stock, vuelve a DISPONIBLE (reabastecimiento).
+     */
+    public void aplicarReglaStock(int stockAnterior) {
+        if (stock == 0 && stockAnterior > 0) {
+            this.estado = EstadoProducto.VENDIDO;
+        } else if (stock > 0 && estado == EstadoProducto.VENDIDO) {
+            this.estado = EstadoProducto.DISPONIBLE;
+        }
     }
 
     /** Aplica un descuento entre 1% y 90% sobre el precio final. */
     public void aplicarOferta(int porcentaje) {
-        if (estado == EstadoProducto.VENDIDO) {
-            throw new ValidacionException("No se puede ofertar un producto vendido.");
-        }
         if (porcentaje < 1 || porcentaje > Validar.OFERTA_MAXIMA) {
             throw new ValidacionException("El descuento debe estar entre 1% y " + Validar.OFERTA_MAXIMA + "%.");
         }
@@ -72,7 +95,7 @@ public abstract class ProductoMiku {
         this.porcentajeOferta = 0;
     }
 
-    /** Descuenta una unidad del stock. Si llega a 0, el producto queda fuera de stock automáticamente. */
+    /** Descuenta una unidad. Si el stock llega a 0, el producto pasa a VENDIDO automáticamente. */
     public void venderUnidad() {
         if (!activo) {
             throw new ValidacionException("El producto " + codigo + " está dado de baja y no se puede vender.");
@@ -80,7 +103,9 @@ public abstract class ProductoMiku {
         if (stock == 0) {
             throw new ValidacionException("No quedan unidades de " + codigo + ".");
         }
+        int anterior = stock;
         stock--;
+        aplicarReglaStock(anterior);
     }
 
     public void darDeBaja() {
@@ -167,8 +192,11 @@ public abstract class ProductoMiku {
         return stock;
     }
 
-    public void setStock(int stock) {
-        this.stock = Validar.stock(stock);
+    /** Cambia el stock validando que no sea negativo y aplicando la regla de estado. */
+    public void setStock(int nuevoStock) {
+        int anterior = this.stock;
+        this.stock = Validar.stock(nuevoStock);
+        aplicarReglaStock(anterior);
     }
 
     public int getPorcentajeOferta() {

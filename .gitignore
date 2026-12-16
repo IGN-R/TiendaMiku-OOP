@@ -4,4 +4,3 @@ target/
 *.db
 *.class
 imagenes_productos/
-*.exe

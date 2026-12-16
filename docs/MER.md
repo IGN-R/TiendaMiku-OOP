@@ -37,6 +37,6 @@ erDiagram
 - **Relación 1:N:** un proveedor puede tener muchos productos; cada producto pertenece a un solo proveedor. La clave foránea `proveedor_id` garantiza la integridad referencial (con `PRAGMA foreign_keys = ON`).
 - **Herencia en una tabla:** `FiguraMiku` y `MerchandisingMiku` comparten `productos_miku`. Las columnas propias de cada subtipo son nulas para el otro tipo. Es la opción más simple para SQLite y evita JOIN adicionales.
 - **Identificador inmutable:** `codigo` es clave primaria y la aplicación nunca lo modifica después del registro.
-- **Baja lógica:** `activo = 0` conserva el registro y su código; solo se borra físicamente si ya está dado de baja y no vendido.
+- **Baja lógica:** `activo = 0` conserva el registro y su código; solo se borra físicamente si ya está dado de baja.
 - **Stock y estado de fuera de stock:** no se guarda como columna. Se deriva de `stock = 0`, así nunca queda desincronizado.
 - **Normalización (3FN):** los datos del proveedor (nombre, país, contacto) están en su tabla y no se repiten en cada producto.

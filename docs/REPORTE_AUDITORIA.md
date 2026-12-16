@@ -14,7 +14,7 @@ Revisión del proyecto contra los criterios de OOP, MVC/JavaFX, persistencia SQL
 | Sobrecarga de constructores | Constructor de alta (sin estado ni oferta) y constructor completo (lectura desde BD) en ambos subtipos y en `Proveedor` |
 | Relación 1:N | Un `Proveedor` tiene muchos `ProductoMiku`; cada producto referencia a un proveedor |
 | Identificador inmutable con formato validado | `codigo` es `final`, valida con regex `MKU-(FIG|MER)-\d{4}` y se genera automáticamente |
-| Máquina de estados | `EstadoProducto` (Ingresado → En Exhibición → Disponible → Vendido), sin retroceder; `Vendido` bloquea editar y eliminar |
+| Máquina de estados | `EstadoProducto` (Ingresado → En Exhibición → Disponible → Vendido), avance manual solo hasta Disponible; `Vendido` se asigna automáticamente cuando el stock llega a 0 y vuelve a Disponible al reabastecer |
 | Excepciones específicas | `ValidacionException` y `PersistenciaException` |
 | Colecciones tipadas | `List<...>`, `ObservableList<ProductoMiku>`, `FilteredList<ProductoMiku>`. Compilación con `-Xlint:rawtypes,unchecked` sin advertencias |
 | Separación MVC | El controlador solo usa `ProductoRepository`; no contiene SQL |

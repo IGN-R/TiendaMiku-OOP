@@ -1,7 +1,6 @@
 package io.miku01.deluxe.repository;
 
 import io.miku01.deluxe.exception.ValidacionException;
-import io.miku01.deluxe.model.EstadoProducto;
 import io.miku01.deluxe.model.ProductoMiku;
 import io.miku01.deluxe.model.Proveedor;
 import io.miku01.deluxe.persistence.ProductoDAO;
@@ -63,22 +62,18 @@ public class ProductoRepository {
         productoDAO.insertar(producto);
     }
 
+    /** Un producto vendido sí se puede editar: al recibir stock vuelve a Disponible. */
     public void actualizar(ProductoMiku producto) {
         ProductoMiku existente = existente(producto.getCodigo());
-        if (existente.getEstado() == EstadoProducto.VENDIDO) {
-            throw new ValidacionException("Un producto vendido no puede editarse.");
-        }
+        producto.aplicarReglaStock(existente.getStock());
         productoDAO.actualizar(producto);
     }
 
-    /** Solo se elimina definitivamente un producto ya dado de baja y no vendido. */
+    /** Solo se elimina definitivamente un producto ya dado de baja. */
     public void eliminar(ProductoMiku producto) {
         ProductoMiku existente = existente(producto.getCodigo());
         if (existente.isActivo()) {
             throw new ValidacionException("Da de baja el producto antes de eliminarlo definitivamente.");
-        }
-        if (existente.getEstado() == EstadoProducto.VENDIDO) {
-            throw new ValidacionException("Un producto vendido no puede eliminarse.");
         }
         productoDAO.eliminar(producto.getCodigo());
     }

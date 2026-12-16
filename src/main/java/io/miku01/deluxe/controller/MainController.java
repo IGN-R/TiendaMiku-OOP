@@ -565,22 +565,18 @@ public class MainController {
                 ? "Publicado en la tienda."
                 : "DADO DE BAJA. El código se conserva en la base de datos.");
 
-        btnEditar.setDisable(p.getEstado() == EstadoProducto.VENDIDO);
-        btnAvanzar.setDisable(p.getEstado().esFinal());
+        btnAvanzar.setDisable(!p.puedeAvanzarEstado());
         btnVenta.setDisable(p.isFueraDeStock() || !p.isActivo());
         btnOferta.setText(p.isEnOferta() ? "Cambiar o quitar oferta" : "Aplicar oferta");
-        btnOferta.setDisable(!p.isActivo() || p.getEstado() == EstadoProducto.VENDIDO);
+        btnOferta.setDisable(!p.isActivo());
         btnBaja.setText(p.isActivo() ? "Dar de baja" : "Reactivar producto");
-        btnEliminar.setDisable(p.isActivo() || p.getEstado() == EstadoProducto.VENDIDO);
+        btnEliminar.setDisable(p.isActivo());
     }
 
     @FXML
     private void onEditar() {
         ejecutarSeguro(() -> {
             ProductoMiku sel = seleccionado();
-            if (sel.getEstado() == EstadoProducto.VENDIDO) {
-                throw new ValidacionException("Un producto vendido no puede editarse.");
-            }
             limpiarFormulario();
             enEdicion = sel;
             tglFigura.setDisable(true);
@@ -627,7 +623,7 @@ public class MainController {
             ProductoMiku sel = seleccionado();
             repo.registrarVenta(sel);
             if (sel.isFueraDeStock()) {
-                setMensaje("Venta registrada. " + sel.getCodigo() + " quedó FUERA DE STOCK automáticamente.", false);
+                setMensaje("Venta registrada. " + sel.getCodigo() + " quedó VENDIDO automáticamente (stock en 0).", false);
             } else {
                 setMensaje("Venta registrada. Quedan " + sel.getStock() + " unidades de " + sel.getCodigo() + ".", false);
             }

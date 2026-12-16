@@ -9,7 +9,7 @@ Es una tienda de escritorio para figuras y merchandising de Hatsune Miku. Los pr
 - **Polimorfismo:** `calcularPrecioFinal()` se redefine en cada subtipo. La lista `List<ProductoMiku>` puede contener ambos y cada uno calcula su precio con su regla. La vista llama al mismo método sin preguntar el tipo.
 - **Interfaz:** `IEdicionLimitada` expresa un comportamiento que puede tener cualquier producto. Hoy solo la implementa `FiguraMiku`, para figuras de resina.
 - **Sobrecarga:** los constructores de alta (sin estado) y completo (desde la base de datos) tienen firmas distintas.
-- **Enumeración con reglas:** `EstadoProducto.siguiente()` solo avanza. Desde `Vendido` lanza una excepción.
+- **Enumeración con reglas:** `EstadoProducto.siguiente()` solo avanza. La transición a `Vendido` la hace el sistema cuando el stock llega a 0, y vuelve a `Disponible` cuando se reabastece.
 - **Excepciones propias:** `ValidacionException` para datos incorrectos del usuario y `PersistenciaException` para fallas de la base de datos. Así la interfaz puede mostrar mensajes distintos.
 
 ## 3. MVC: cómo lo explico
@@ -19,7 +19,7 @@ Es una tienda de escritorio para figuras y merchandising de Hatsune Miku. Los pr
 
 ## 4. Capas de persistencia: DAO y Repository
 - **DAO** (`ProductoDAO`, `ProveedorDAO`): definen *qué* operaciones de datos existen. Las implementaciones SQLite (`ProductoSqliteDAO`, `ProveedorSqliteDAO`) son las únicas que escriben SQL.
-- **Repository** (`ProductoRepository`): es la puerta de entrada para el controlador. Aplica reglas de negocio antes de guardar: código único, productos vendidos no editables, baja antes de eliminar, oferta solo en productos publicados.
+- **Repository** (`ProductoRepository`): es la puerta de entrada para el controlador. Aplica reglas de negocio antes de guardar: código único, regla de stock (no negativo, vendido al llegar a 0), baja antes de eliminar, oferta solo en productos publicados.
 - **ConexionBD:** centraliza la URL de SQLite y abre las conexiones con claves foráneas activas. Las migraciones de bases antiguas también están ahí.
 
 ## 5. Flujo completo de una acción (ejemplo: "Agregar producto")

@@ -2,7 +2,7 @@
 ; Se compila con build-installer.bat (o abriendo este archivo en Inno Setup Compiler).
 
 #define AppName "Miku Deluxe Official Store"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #define AppExe "MikuDeluxe.exe"
 
 [Setup]
