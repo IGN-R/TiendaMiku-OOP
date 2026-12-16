@@ -5,7 +5,9 @@ import io.miku01.deluxe.model.EstadoProducto;
 import io.miku01.deluxe.model.ProductoMiku;
 import io.miku01.deluxe.model.Proveedor;
 import io.miku01.deluxe.persistence.ProductoDAO;
+import io.miku01.deluxe.persistence.ProductoSqliteDAO;
 import io.miku01.deluxe.persistence.ProveedorDAO;
+import io.miku01.deluxe.persistence.ProveedorSqliteDAO;
 
 import java.util.List;
 
@@ -17,6 +19,11 @@ public class ProductoRepository {
 
     private final ProductoDAO productoDAO;
     private final ProveedorDAO proveedorDAO;
+
+    /** Repositorio con la implementación SQLite. Es el único punto que conoce los DAO concretos. */
+    public static ProductoRepository crearSqlite() {
+        return new ProductoRepository(new ProductoSqliteDAO(), new ProveedorSqliteDAO());
+    }
 
     public ProductoRepository(ProductoDAO productoDAO, ProveedorDAO proveedorDAO) {
         this.productoDAO = productoDAO;
@@ -35,6 +42,18 @@ public class ProductoRepository {
     public String siguienteCodigo(String tipo) {
         String prefijo = prefijoPara(tipo);
         return prefijo + String.format("%04d", productoDAO.maxNumeroPorPrefijo(prefijo) + 1);
+    }
+
+    /** Registra un proveedor nuevo. No se permiten dos proveedores con el mismo nombre. */
+    public Proveedor registrarProveedor(String nombre, String pais, String contacto) {
+        boolean repetido = proveedorDAO.listarTodos().stream()
+                .anyMatch(pr -> pr.getNombre().equalsIgnoreCase(nombre == null ? "" : nombre.trim()));
+        if (repetido) {
+            throw new ValidacionException("Ya existe un proveedor llamado " + nombre.trim() + ".");
+        }
+        Proveedor nuevo = new Proveedor(proveedorDAO.siguienteId(), nombre, pais, contacto);
+        proveedorDAO.insertar(nuevo);
+        return nuevo;
     }
 
     public void registrar(ProductoMiku producto) {

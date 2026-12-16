@@ -8,4 +8,9 @@ import java.util.List;
 public interface ProveedorDAO {
 
     List<Proveedor> listarTodos();
+
+    /** Siguiente id disponible (máximo actual + 1). */
+    int siguienteId();
+
+    void insertar(Proveedor proveedor);
 }

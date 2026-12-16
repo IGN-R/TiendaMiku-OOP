@@ -22,6 +22,12 @@ Al arrancar se crean solos:
    - **Dar de baja**: lo oculta de la tienda, pero conserva el registro y su código. Se puede reactivar.
    - **Eliminar definitivamente**: solo para productos dados de baja y no vendidos.
 
+## Documentación técnica
+- `docs/REPORTE_AUDITORIA.md`: qué cumple el proyecto, qué se corrigió y qué queda pendiente.
+- `docs/MER.md`: modelo entidad-relación de la base de datos.
+- `docs/DIAGRAMA_CLASES.md`: diagrama de clases del modelo.
+- `docs/GUIA_DEFENSA.md`: explicación de OOP, MVC y del flujo completo UI → Controlador → Repositorio → DAO → SQLite.
+
 ## Estructura
 - `model`: `ProductoMiku` (abstracta), `FiguraMiku`, `MerchandisingMiku`, `Proveedor`, `EstadoProducto`, interfaz `IEdicionLimitada`.
 - `exception`: `ValidacionException` y `PersistenciaException`.

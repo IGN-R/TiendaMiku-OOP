@@ -63,7 +63,11 @@
                     <TextField fx:id="txtStock" promptText="0"/>
 
                     <Label text="Proveedor" styleClass="etiqueta"/>
-                    <ComboBox fx:id="cmbProveedor" maxWidth="Infinity" promptText="Selecciona un proveedor"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <ComboBox fx:id="cmbProveedor" maxWidth="Infinity" promptText="Selecciona un proveedor"
+                                  HBox.hgrow="ALWAYS"/>
+                        <Button text="+ Nuevo" onAction="#onNuevoProveedor"/>
+                    </HBox>
 
                     <VBox fx:id="boxFigura" spacing="8">
                         <Label text="Escala" styleClass="etiqueta"/>
@@ -109,16 +113,33 @@
                 <TextField fx:id="txtBuscar" promptText="Buscar por código, nombre o proveedor" HBox.hgrow="ALWAYS"/>
                 <ComboBox fx:id="cmbFiltroTipo" prefWidth="200"/>
             </HBox>
-            <Label fx:id="lblResultados" styleClass="ayuda"/>
-            <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="panel-scroll">
-                <content>
-                    <FlowPane fx:id="flowCatalogo" hgap="16" vgap="16" styleClass="panel-transparente">
-                        <padding>
-                            <Insets top="8" right="8" bottom="8" left="8"/>
-                        </padding>
-                    </FlowPane>
-                </content>
-            </ScrollPane>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ToggleButton fx:id="btnVistaTienda" text="Vista tienda" selected="true" styleClass="tipo-toggle"/>
+                <ToggleButton fx:id="btnVistaTabla" text="Vista tabla" styleClass="tipo-toggle"/>
+                <Label fx:id="lblResultados" styleClass="ayuda"/>
+            </HBox>
+            <StackPane VBox.vgrow="ALWAYS">
+                <ScrollPane fx:id="scrollCatalogo" fitToWidth="true" styleClass="panel-scroll">
+                    <content>
+                        <FlowPane fx:id="flowCatalogo" hgap="16" vgap="16" styleClass="panel-transparente">
+                            <padding>
+                                <Insets top="8" right="8" bottom="8" left="8"/>
+                            </padding>
+                        </FlowPane>
+                    </content>
+                </ScrollPane>
+                <TableView fx:id="tblProductos" visible="false" managed="false">
+                    <columns>
+                        <TableColumn fx:id="colCodigo" text="Identificador" prefWidth="130"/>
+                        <TableColumn fx:id="colTipo" text="Tipo" prefWidth="120"/>
+                        <TableColumn fx:id="colNombre" text="Nombre" prefWidth="220"/>
+                        <TableColumn fx:id="colProveedor" text="Proveedor" prefWidth="160"/>
+                        <TableColumn fx:id="colEstado" text="Estado" prefWidth="130"/>
+                        <TableColumn fx:id="colValor" text="Valor calculado" prefWidth="140"/>
+                        <TableColumn fx:id="colStock" text="Stock" prefWidth="80"/>
+                    </columns>
+                </TableView>
+            </StackPane>
         </VBox>
     </center>
 

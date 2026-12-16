@@ -7,8 +7,6 @@ import io.miku01.deluxe.model.FiguraMiku;
 import io.miku01.deluxe.model.MerchandisingMiku;
 import io.miku01.deluxe.model.ProductoMiku;
 import io.miku01.deluxe.model.Proveedor;
-import io.miku01.deluxe.persistence.ProductoSqliteDAO;
-import io.miku01.deluxe.persistence.ProveedorSqliteDAO;
 import io.miku01.deluxe.repository.ProductoRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -18,6 +16,10 @@ import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -25,10 +27,12 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.geometry.Pos;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -88,6 +92,17 @@ public class MainController {
     @FXML private ComboBox<String> cmbFiltroTipo;
     @FXML private Label lblResultados;
     @FXML private FlowPane flowCatalogo;
+    @FXML private ScrollPane scrollCatalogo;
+    @FXML private ToggleButton btnVistaTienda;
+    @FXML private ToggleButton btnVistaTabla;
+    @FXML private TableView<ProductoMiku> tblProductos;
+    @FXML private TableColumn<ProductoMiku, String> colCodigo;
+    @FXML private TableColumn<ProductoMiku, String> colTipo;
+    @FXML private TableColumn<ProductoMiku, String> colNombre;
+    @FXML private TableColumn<ProductoMiku, String> colProveedor;
+    @FXML private TableColumn<ProductoMiku, String> colEstado;
+    @FXML private TableColumn<ProductoMiku, String> colValor;
+    @FXML private TableColumn<ProductoMiku, String> colStock;
 
     // Detalle
     @FXML private Label lblDetSeleccion;
@@ -110,12 +125,12 @@ public class MainController {
     @FXML private Button btnBaja;
     @FXML private Button btnEliminar;
 
-    private final ProductoRepository repo =
-            new ProductoRepository(new ProductoSqliteDAO(), new ProveedorSqliteDAO());
+    private final ProductoRepository repo = ProductoRepository.crearSqlite();
     private final ObservableList<ProductoMiku> datos = FXCollections.observableArrayList();
     private FilteredList<ProductoMiku> filtrados;
     private final NumberFormat formatoClp = NumberFormat.getCurrencyInstance(Locale.of("es", "CL"));
     private final ToggleGroup grupoTipo = new ToggleGroup();
+    private final ToggleGroup grupoVista = new ToggleGroup();
 
     /** Producto que se está editando, o null si el formulario es para un alta nueva. */
     private ProductoMiku enEdicion;
@@ -144,11 +159,94 @@ public class MainController {
         txtBuscar.textProperty().addListener((obs, anterior, nuevo) -> aplicarFiltros());
         cmbFiltroTipo.valueProperty().addListener((obs, anterior, nuevo) -> aplicarFiltros());
 
+        configurarTabla();
+        btnVistaTienda.setToggleGroup(grupoVista);
+        btnVistaTabla.setToggleGroup(grupoVista);
+        grupoVista.selectedToggleProperty().addListener((obs, anterior, nuevo) -> cambiarVista());
+
         ejecutarSeguro(() -> {
             cmbProveedor.setItems(FXCollections.observableArrayList(repo.listarProveedores()));
             recargar();
         });
         setMensaje("Listo. Elige el tipo de producto para empezar.", false);
+    }
+
+    // ---------------------------------------------------------------- Vista tabla
+
+    private void configurarTabla() {
+        colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
+        colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
+        colNombre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombre()));
+        colProveedor.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getProveedor().getNombre()));
+        colEstado.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().isActivo() ? c.getValue().getEstado().getEtiqueta() : "Dado de baja"));
+        colValor.setCellValueFactory(c -> new SimpleStringProperty(formatoClp.format(c.getValue().getPrecioConOferta())));
+        colStock.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getStock())));
+
+        tblProductos.setItems(filtrados);
+        tblProductos.setRowFactory(tabla -> new TableRow<ProductoMiku>() {
+            @Override
+            protected void updateItem(ProductoMiku item, boolean vacio) {
+                super.updateItem(item, vacio);
+                getStyleClass().removeIf(clase -> clase.startsWith("estado-"));
+                if (!vacio && item != null) {
+                    getStyleClass().add(claseEstado(item.getEstado()));
+                }
+            }
+        });
+        tblProductos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, nuevo) -> {
+            if (nuevo != null && nuevo != seleccionado) {
+                seleccionarProducto(nuevo);
+            }
+        });
+    }
+
+    private void cambiarVista() {
+        boolean tabla = btnVistaTabla.isSelected();
+        scrollCatalogo.setVisible(!tabla);
+        scrollCatalogo.setManaged(!tabla);
+        tblProductos.setVisible(tabla);
+        tblProductos.setManaged(tabla);
+    }
+
+    // ---------------------------------------------------------------- Proveedores
+
+    /** Diálogo para registrar un proveedor nuevo y dejarlo seleccionado en el formulario. */
+    @FXML
+    private void onNuevoProveedor() {
+        ejecutarSeguro(() -> {
+            TextField tNombre = new TextField();
+            TextField tPais = new TextField();
+            TextField tContacto = new TextField();
+            tNombre.setPromptText("Ej: Good Smile Company");
+            tPais.setPromptText("Ej: Japón");
+            tContacto.setPromptText("Correo o teléfono (opcional)");
+
+            GridPane rejilla = new GridPane();
+            rejilla.setHgap(10);
+            rejilla.setVgap(10);
+            rejilla.addRow(0, new Label("Nombre"), tNombre);
+            rejilla.addRow(1, new Label("País"), tPais);
+            rejilla.addRow(2, new Label("Contacto"), tContacto);
+
+            Dialog<ButtonType> dialogo = new Dialog<>();
+            dialogo.setTitle("Nuevo proveedor");
+            dialogo.setHeaderText("Registrar un proveedor");
+            dialogo.getDialogPane().setContent(rejilla);
+            dialogo.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+            dialogo.initOwner(ventana());
+            Optional<ButtonType> respuesta = dialogo.showAndWait();
+            if (respuesta.isEmpty() || respuesta.get() != ButtonType.OK) {
+                return;
+            }
+
+            String contacto = tContacto.getText() == null || tContacto.getText().isBlank()
+                    ? "Sin contacto registrado" : tContacto.getText();
+            Proveedor nuevo = repo.registrarProveedor(tNombre.getText(), tPais.getText(), contacto);
+            cmbProveedor.setItems(FXCollections.observableArrayList(repo.listarProveedores()));
+            cmbProveedor.setValue(nuevo);
+            setMensaje("Proveedor " + nuevo.getNombre() + " registrado.", false);
+        });
     }
 
     // ---------------------------------------------------------------- Formulario
@@ -333,6 +431,12 @@ public class MainController {
             flowCatalogo.getChildren().add(vacio);
         }
         lblResultados.setText(filtrados.size() + " producto(s) mostrado(s)");
+        tblProductos.refresh();
+        if (seleccionado != null) {
+            tblProductos.getSelectionModel().select(seleccionado);
+        } else {
+            tblProductos.getSelectionModel().clearSelection();
+        }
     }
 
     /** Tarjeta estilo tienda: imagen, nombre, precio, oferta y estados. */

@@ -253,3 +253,49 @@
     -fx-background-color: #7a2050;
     -fx-text-fill: #ffe4f1;
 }
+
+/* Vista tabla */
+.table-view {
+    -fx-background-color: rgba(4, 12, 20, 0.92);
+    -fx-border-color: rgba(57, 197, 187, 0.35);
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #0d2a3d;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #39C5BB;
+    -fx-font-weight: bold;
+}
+
+.table-cell {
+    -fx-text-fill: #e6f7f5;
+    -fx-background-color: transparent;
+}
+
+.table-row-cell {
+    -fx-background-color: #0b2230;
+}
+
+.table-row-cell.estado-ingresado {
+    -fx-background-color: rgba(120, 120, 140, 0.22);
+}
+
+.table-row-cell.estado-exhibicion {
+    -fx-background-color: rgba(57, 197, 187, 0.18);
+}
+
+.table-row-cell.estado-disponible {
+    -fx-background-color: rgba(60, 200, 120, 0.20);
+}
+
+.table-row-cell.estado-vendido {
+    -fx-background-color: rgba(255, 42, 133, 0.20);
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #FF2A85;
+}
