@@ -16,7 +16,15 @@ import java.util.Set;
 /** Gestiona la conexión JDBC a SQLite, la migración de bases antiguas y el esquema inicial. */
 public final class ConexionBD {
 
-    private static final String URL = "jdbc:sqlite:miku_deluxe.db";
+    static {
+        // Carga explícita del driver: necesaria dentro de un paquete instalable.
+        try {
+            Class.forName("org.sqlite.JDBC");
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("No se encontró el driver de SQLite (sqlite-jdbc).", e);
+        }
+    }
+
 
     private ConexionBD() {
     }
@@ -24,7 +32,8 @@ public final class ConexionBD {
     /** Devuelve una conexión nueva con las claves foráneas activadas. Cerrarla es responsabilidad del llamador. */
     public static Connection obtener() {
         try {
-            Connection con = DriverManager.getConnection(URL);
+            Connection con = DriverManager.getConnection(
+                    "jdbc:sqlite:" + DirectorioDatos.raiz().resolve("miku_deluxe.db"));
             try (Statement st = con.createStatement()) {
                 st.execute("PRAGMA foreign_keys = ON");
             }

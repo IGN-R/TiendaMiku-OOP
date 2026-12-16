@@ -9,6 +9,17 @@ Al arrancar se crean solos:
 - `miku_deluxe.db`: la base de datos, con datos de ejemplo.
 - `imagenes_productos/`: las imágenes que asignas a cada producto (se copian ahí con su código).
 
+## Crear el instalador (Windows)
+Requisitos: Maven en el PATH, JDK 21 e [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+
+    installer\build-installer.bat
+
+Genera `target\setup\MikuDeluxe-Setup-1.0.0.exe`. La app instalada guarda sus datos en
+`%LOCALAPPDATA%\MikuDeluxe` (base de datos e imágenes), porque Program Files no permite escribir.
+
+Si ya usabas la versión de desarrollo, copia `miku_deluxe.db` y la carpeta `imagenes_productos`
+a esa carpeta una sola vez para conservar tus productos.
+
 ## Uso
 1. **Tipo**: elige FIGURA o MERCHANDISING. El código se genera solo (MKU-FIG-0004, MKU-MER-0003...).
 2. **Datos**: completa nombre, línea, precio, stock, proveedor y los campos propios del tipo.

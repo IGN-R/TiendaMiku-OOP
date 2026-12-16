@@ -7,6 +7,7 @@ import io.miku01.deluxe.model.FiguraMiku;
 import io.miku01.deluxe.model.MerchandisingMiku;
 import io.miku01.deluxe.model.ProductoMiku;
 import io.miku01.deluxe.model.Proveedor;
+import io.miku01.deluxe.persistence.DirectorioDatos;
 import io.miku01.deluxe.repository.ProductoRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -744,11 +745,11 @@ public class MainController {
         int punto = nombre.lastIndexOf('.');
         String extension = punto >= 0 ? nombre.substring(punto).toLowerCase(Locale.ROOT) : ".png";
         try {
-            Path carpeta = Path.of(CARPETA_IMAGENES);
+            Path carpeta = DirectorioDatos.raiz().resolve(CARPETA_IMAGENES);
             Files.createDirectories(carpeta);
             Path destino = carpeta.resolve(codigo + extension);
             Files.copy(origen.toPath(), destino, StandardCopyOption.REPLACE_EXISTING);
-            return destino.toString();
+            return Path.of(CARPETA_IMAGENES, codigo + extension).toString();
         } catch (IOException e) {
             throw new PersistenciaException("No se pudo copiar la imagen: " + e.getMessage(), e);
         }
@@ -758,7 +759,7 @@ public class MainController {
         if (ruta == null || ruta.isBlank()) {
             return null;
         }
-        File archivo = new File(ruta);
+        File archivo = DirectorioDatos.resolver(ruta).toFile();
         if (!archivo.exists()) {
             return null;
         }
